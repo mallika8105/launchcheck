@@ -32,3 +32,5 @@ main().catch((err) => {
   console.error("[seed] is the app running?", err.message);
   process.exit(1);
 });
+
+export {}; // module scope: keeps this script's top-level names private

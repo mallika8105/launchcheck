@@ -63,3 +63,5 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
+export {}; // module scope: keeps this script's top-level names private
