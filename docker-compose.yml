@@ -1,4 +1,6 @@
 # Works with `docker compose` and `podman compose`.
+#   podman compose up -d postgres     -> database only (run the app with npm run dev)
+#   podman compose up -d --build      -> full app on http://localhost:3001
 services:
   postgres:
     image: docker.io/library/postgres:16-alpine
@@ -15,6 +17,23 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://launchcheck:launchcheck@postgres:5432/launchcheck
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3001}
+      MOCK_INTEGRATIONS: ${MOCK_INTEGRATIONS:-true}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_EMAIL: ${JIRA_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+      JIRA_PROJECT_KEY: ${JIRA_PROJECT_KEY:-ONB}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:
