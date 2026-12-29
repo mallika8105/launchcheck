@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "benchmark": "tsx scripts/benchmark-audit.ts"
+    "benchmark": "tsx scripts/benchmark-audit.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
