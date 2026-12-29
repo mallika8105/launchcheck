@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withTimeout } from "./engine";
+import { webDnsInput, withTimeout } from "./engine";
 import type { CheckResult } from "../checks/types";
 import { auditInputSchema, redactInput } from "./input";
 
@@ -29,5 +29,17 @@ describe("audit input", () => {
   it("redacts credentials before they are stored", () => {
     const input = auditInputSchema.parse({ domain: "acme.com", api: { url: "https://api.acme.com", authMode: "bearer", credential: "sk_live_abcdef1234" } });
     expect(redactInput(input).api.credential).toBe("••••••••1234");
+  });
+});
+
+describe("webDnsInput", () => {
+  it("falls back to the domain when the form leaves the hostname empty (regression)", () => {
+    // The UI posts every field; an empty "Custom hostname" arrives as hostname: undefined.
+    const input = auditInputSchema.parse({ domain: "github.com", web: { hostname: "", expectedCname: "" } });
+    expect("hostname" in input.web).toBe(true);
+    expect(webDnsInput(input).hostname).toBe("github.com");
+  });
+  it("keeps an explicit hostname", () => {
+    expect(webDnsInput(auditInputSchema.parse({ domain: "acme.com", web: { hostname: "app.acme.com" } })).hostname).toBe("app.acme.com");
   });
 });

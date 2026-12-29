@@ -29,15 +29,24 @@ export function withTimeout(id: CheckId, target: string, work: Promise<CheckResu
 }
 
 /**
+ * Inputs for the web DNS check. The resolved hostname is applied *after* the spread: the form
+ * sends an empty "Custom hostname" as `hostname: undefined`, which must not override the default.
+ */
+export function webDnsInput(input: AuditInput) {
+  return { ...input.web, hostname: input.web.hostname ?? input.domain };
+}
+
+/**
  * Runs every applicable check concurrently. Total time ~= the slowest check (capped at 3.5 s),
  * not the sum, which is what keeps a full audit under 5 seconds.
  */
 export async function runAudit(input: AuditInput, resolver: DnsResolver = createResolver()): Promise<AuditReport> {
   const started = performance.now();
-  const webHost = input.web.hostname ?? input.domain;
+  const web = webDnsInput(input);
+  const webHost = web.hostname;
 
   const jobs: { id: CheckId; target: string; run: () => Promise<CheckResult> }[] = [
-    { id: "web_dns", target: webHost, run: () => checkWebDns({ hostname: webHost, ...input.web }, resolver) },
+    { id: "web_dns", target: webHost, run: () => checkWebDns(web, resolver) },
     { id: "email_auth", target: input.domain, run: () => checkEmailAuth({ domain: input.domain, ...input.email }, resolver) },
     { id: "tls", target: `${webHost}:443`, run: () => checkTls({ host: webHost, timeoutMs: CHECK_TIMEOUT_MS - 500 }) },
   ];
