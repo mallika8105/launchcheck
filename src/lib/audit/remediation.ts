@@ -114,7 +114,7 @@ export function remediate(f: Finding, input: AuditInput): Fix | null {
 
     case "SSL_EXPIRED":
     case "SSL_EXPIRING_SOON":
-      return { code: f.code, owner: "customer", summary: f.code === "SSL_EXPIRED" ? "Renew the expired certificate" : "Renew the certificate soon", steps: [`The certificate for ${web} is ${f.title.toLowerCase()}.`, "Renew it with your CA, or enable automatic renewal (Let's Encrypt / your host's managed certificates).", "Install the renewed certificate with its full intermediate chain."] };
+      return { code: f.code, owner: "customer", summary: f.code === "SSL_EXPIRED" ? "Renew the expired certificate" : "Renew the certificate soon", steps: [`The certificate for ${web}: ${f.title.charAt(0).toLowerCase()}${f.title.slice(1)} (${f.observed}).`, "Renew it with your CA, or enable automatic renewal (Let's Encrypt / your host's managed certificates).", "Install the renewed certificate with its full intermediate chain."] };
     case "SSL_HOSTNAME_MISMATCH":
       return { code: f.code, owner: "customer", summary: `Issue a certificate that covers ${web}`, steps: [`The server presents a certificate for ${f.observed}.`, `Reissue it with ${web} in the Subject Alternative Names, or use a wildcard (*.${domain}).`, "If you just pointed DNS at us, wait for our certificate to be provisioned and re-run the audit."] };
     case "SSL_SELF_SIGNED":
