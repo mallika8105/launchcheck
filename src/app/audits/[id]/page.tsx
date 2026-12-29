@@ -1,13 +1,22 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { AuditRun } from "@/components/audit/types";
 import { AuditReport } from "@/components/audit/AuditReport";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { EscalateButton } from "@/components/audit/EscalateButton";
 
 export default function AuditDetailPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64 rounded-lg" />}>
+      <AuditDetail />
+    </Suspense>
+  );
+}
+
+function AuditDetail() {
   const { id } = useParams<{ id: string }>();
   const [audit, setAudit] = useState<AuditRun | null | undefined>(undefined);
 
@@ -22,7 +31,7 @@ export default function AuditDetailPage() {
       {audit === undefined ? <Skeleton className="h-64 rounded-lg" /> : audit === null ? (
         <p className="rounded-lg border border-line bg-white px-6 py-10 text-center text-sm text-ink-2">Audit #{id} was not found.</p>
       ) : (
-        <AuditReport audit={audit} />
+        <AuditReport audit={audit} actions={<EscalateButton audit={audit} onEscalated={setAudit} />} />
       )}
     </div>
   );

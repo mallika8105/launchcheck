@@ -6,6 +6,7 @@ import { AuditReport } from "@/components/audit/AuditReport";
 import type { AuditRun } from "@/components/audit/types";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Card } from "@/components/ui/Card";
+import { EscalateButton } from "@/components/audit/EscalateButton";
 
 export default function NewAuditPage() {
   const [busy, setBusy] = useState(false);
@@ -46,7 +47,7 @@ export default function NewAuditPage() {
             <div className="grid gap-4 md:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-44 rounded-lg" />)}</div>
           </div>
         ) : audit ? (
-          <AuditReport audit={audit} />
+          <AuditReport audit={audit} actions={<EscalateButton audit={audit} onEscalated={setAudit} />} />
         ) : (
           <Card className="px-8 py-14 text-center">
             <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent"><ShieldCheck className="h-5 w-5" /></span>
