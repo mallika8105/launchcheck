@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Play, Wand2 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Field, Input, Select } from "../ui/Field";
@@ -72,6 +72,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function AuditForm({ busy, errors, onSubmit }: { busy: boolean; errors: Record<string, string>; onSubmit: (s: FormState) => void }) {
   const [s, setS] = useState<FormState>(EMPTY);
   const [reveal, setReveal] = useState(false);
+  // Demo endpoints are called by the server, so presets use the server's own address.
+  const [demoBase, setDemoBase] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/meta").then((r) => r.json()).then((m) => setDemoBase(m.demoBaseUrl)).catch(() => {});
+  }, []);
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setS((p) => ({ ...p, [k]: e.target.value }));
   const err = (path: string) => errors[path];
 
@@ -88,7 +93,7 @@ export function AuditForm({ busy, errors, onSubmit }: { busy: boolean; errors: R
           <label className="relative inline-flex items-center gap-1.5 text-[13px] text-ink-2">
             <Wand2 className="h-3.5 w-3.5" />
             <select aria-label="Fill with example values" value="" className="cursor-pointer appearance-none bg-transparent pr-1 font-medium text-accent hover:underline focus:outline-none"
-              onChange={(e) => { const p = presets(window.location.origin)[e.target.value]; if (p) setS(p.state); }}>
+              onChange={(e) => { const p = presets(demoBase ?? window.location.origin)[e.target.value]; if (p) setS(p.state); }}>
               <option value="">Try an example</option>
               {Object.entries(presets("")).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
             </select>
