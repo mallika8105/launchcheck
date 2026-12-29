@@ -9,10 +9,18 @@ describe("withFallback", () => {
     const r = withFallback(fakeResolver({}, { failWith: "EREFUSED" }), good);
     expect(await r.resolveTxt("github.com")).toHaveLength(1);
   });
-  it("does not retry a genuine not-found answer", async () => {
-    const fallback = { ...good, resolveTxt: vi.fn(good.resolveTxt) };
-    const r = withFallback(fakeResolver({}), fallback);
+  it("confirms a negative TXT answer on the fallback (container DNS proxies drop large answers)", async () => {
+    const r = withFallback(fakeResolver({}), good);
+    expect(await r.resolveTxt("github.com")).toHaveLength(1);
+  });
+  it("still reports not-found when the fallback agrees", async () => {
+    const r = withFallback(fakeResolver({}), good);
     await expect(r.resolveTxt("missing.example")).rejects.toMatchObject({ code: "ENOTFOUND" });
-    expect(fallback.resolveTxt).not.toHaveBeenCalled();
+  });
+  it("does not double-check negative A/CNAME answers", async () => {
+    const fallback = { ...good, resolveCname: vi.fn(good.resolveCname) };
+    const r = withFallback(fakeResolver({}), fallback);
+    await expect(r.resolveCname("missing.example")).rejects.toMatchObject({ code: "ENOTFOUND" });
+    expect(fallback.resolveCname).not.toHaveBeenCalled();
   });
 });
